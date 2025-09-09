@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Detail Page with Zoom & Pan</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Slick Slider CSS -->
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css"/>
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick-theme.css"/>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container-fluid py-4">
+        <div class="row">
+            <!-- Product Image Section -->
+            <div class="col-12 col-lg-6">
+                <div class="product-image-section">
+                    <!-- Main Image Slider -->
+                    <div class="main-image-slider">
+                        <div class="slide">
+                            <div class="main-image-container">
+                                <a href="#" class="zoom-trigger">
+                                    <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&h=600&fit=crop&crop=center" 
+                                         lgimg="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=1200&h=1200&fit=crop&crop=center" 
+                                         alt="Premium Wireless Headphones - View 1">
+                                </a>
+                                <div class="zoom-loading">Loading...</div>
+                            </div>
+                        </div>
+                        <div class="slide">
+                            <div class="main-image-container">
+                                <a href="#" class="zoom-trigger">
+                                    <img src="https://images.unsplash.com/photo-1583394838336-acd977736f90?w=600&h=600&fit=crop&crop=center" 
+                                         lgimg="https://images.unsplash.com/photo-1583394838336-acd977736f90?w=1200&h=1200&fit=crop&crop=center" 
+                                         alt="Premium Wireless Headphones - View 2">
+                                </a>
+                                <div class="zoom-loading">Loading...</div>
+                            </div>
+                        </div>
+                        <div class="slide">
+                            <div class="main-image-container">
+                                <a href="#" class="zoom-trigger">
+                                    <img src="https://images.unsplash.com/photo-1484704849700-f032a568e944?w=600&h=600&fit=crop&crop=center" 
+                                         lgimg="https://images.unsplash.com/photo-1484704849700-f032a568e944?w=1200&h=1200&fit=crop&crop=center" 
+                                         alt="Premium Wireless Headphones - View 3">
+                                </a>
+                                <div class="zoom-loading">Loading...</div>
+                            </div>
+                        </div>
+                        <div class="slide">
+                            <div class="main-image-container">
+                                <a href="#" class="zoom-trigger">
+                                    <img src="https://images.unsplash.com/photo-1524678606370-a47ad25cb82a?w=600&h=600&fit=crop&crop=center" 
+                                         lgimg="https://images.unsplash.com/photo-1524678606370-a47ad25cb82a?w=1200&h=1200&fit=crop&crop=center" 
+                                         alt="Premium Wireless Headphones - View 4">
+                                </a>
+                                <div class="zoom-loading">Loading...</div>
+                            </div>
+                        </div>
+                        <div class="slide">
+                            <div class="main-image-container">
+                                <a href="#" class="zoom-trigger">
+                                    <img src="https://images.unsplash.com/photo-1487215078519-e21cc028cb29?w=600&h=600&fit=crop&crop=center" 
+                                         lgimg="https://images.unsplash.com/photo-1487215078519-e21cc028cb29?w=1200&h=1200&fit=crop&crop=center" 
+                                         alt="Premium Wireless Headphones - View 5">
+                                </a>
+                                <div class="zoom-loading">Loading...</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Thumbnail Slider -->
+                    <div class="thumbnail-slider mt-3">
+                        <div class="thumb">
+                            <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=100&h=100&fit=crop&crop=center" alt="Thumbnail 1">
+                        </div>
+                        <div class="thumb">
+                            <img src="https://images.unsplash.com/photo-1583394838336-acd977736f90?w=100&h=100&fit=crop&crop=center" alt="Thumbnail 2">
+                        </div>
+                        <div class="thumb">
+                            <img src="https://images.unsplash.com/photo-1484704849700-f032a568e944?w=100&h=100&fit=crop&crop=center" alt="Thumbnail 3">
+                        </div>
+                        <div class="thumb">
+                            <img src="https://images.unsplash.com/photo-1524678606370-a47ad25cb82a?w=100&h=100&fit=crop&crop=center" alt="Thumbnail 4">
+                        </div>
+                        <div class="thumb">
+                            <img src="https://images.unsplash.com/photo-1487215078519-e21cc028cb29?w=100&h=100&fit=crop&crop=center" alt="Thumbnail 5">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Product Details Section -->
+            <div class="col-12 col-lg-6">
+                <div class="product-details">
+                    <h1 class="product-title">Premium Wireless Headphones</h1>
+                    
+                    <div class="rating mb-3">
+                        <span class="stars">
+                            ★★★★★
+                        </span>
+                        <span class="rating-text">(4.8/5) 156 reviews</span>
+                    </div>
+                    
+                    <div class="price mb-4">
+                        <span class="current-price h2 text-primary">$299.99</span>
+                        <span class="original-price text-muted text-decoration-line-through ms-2">$399.99</span>
+                        <span class="discount-badge badge bg-success ms-2">25% OFF</span>
+                    </div>
+                    
+                    <div class="product-description mb-4">
+                        <h5>Description</h5>
+                        <p>Experience premium sound quality with our latest wireless headphones. Featuring noise cancellation, 30-hour battery life, and crystal-clear audio for all your music needs.</p>
+                        
+                        <ul class="list-unstyled">
+                            <li>✓ Active Noise Cancellation</li>
+                            <li>✓ 30-hour battery life</li>
+                            <li>✓ Quick charge - 5 min = 3 hours</li>
+                            <li>✓ Premium comfort fit</li>
+                            <li>✓ Multi-device connectivity</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="product-variations mb-4">
+                        <h5>Color Options</h5>
+                        <div class="variation-group">
+                            <button class="btn btn-outline-secondary me-2 mb-2 variation-btn active" data-variation="black">
+                                Black
+                            </button>
+                            <button class="btn btn-outline-secondary me-2 mb-2 variation-btn" data-variation="white">
+                                White
+                            </button>
+                            <button class="btn btn-outline-secondary me-2 mb-2 variation-btn" data-variation="blue">
+                                Blue
+                            </button>
+                        </div>
+                        <p class="text-muted small">Note: Click/tap main image to zoom. Drag to pan when zoomed. Click/tap again to zoom out.</p>
+                        <div id="touch-indicator" class="text-muted small" style="display: none;">
+                            <span class="badge bg-info">Touch Device Detected</span> Use tap and pan gestures
+                        </div>
+                    </div>
+                    
+                    <div class="quantity-section mb-4">
+                        <label for="quantity" class="form-label">Quantity</label>
+                        <div class="input-group" style="max-width: 150px;">
+                            <button class="btn btn-outline-secondary" type="button" id="decrease-qty">-</button>
+                            <input type="number" class="form-control text-center" id="quantity" value="1" min="1" max="10">
+                            <button class="btn btn-outline-secondary" type="button" id="increase-qty">+</button>
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn btn-primary btn-lg me-2 mb-2">Add to Cart</button>
+                        <button class="btn btn-outline-primary btn-lg mb-2">Add to Wishlist</button>
+                    </div>
+                    
+                    <div class="product-info mt-4">
+                        <div class="accordion" id="productAccordion">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#shipping">
+                                        Shipping & Returns
+                                    </button>
+                                </h2>
+                                <div id="shipping" class="accordion-collapse collapse" data-bs-parent="#productAccordion">
+                                    <div class="accordion-body">
+                                        <p>Free shipping on orders over $50. 30-day return policy.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#specifications">
+                                        Specifications
+                                    </button>
+                                </h2>
+                                <div id="specifications" class="accordion-collapse collapse" data-bs-parent="#productAccordion">
+                                    <div class="accordion-body">
+                                        <p>Weight: 250g | Bluetooth 5.0 | Frequency: 20Hz-20kHz</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    
+    <!-- jQuery 3.6+ -->
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Slick Slider JS -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
+
+    <!-- Hammer.js for better touch support -->
+    <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
+    
+    <!-- jQuery Zoom Plugin -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery-zoom@1.7.21/jquery.zoom.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script src="script.js"></script>
+</body>
+</html>

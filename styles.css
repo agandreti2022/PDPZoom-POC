@@ -1,0 +1,578 @@
+/* Product Detail Page Styles */
+
+/* General Styles - J.Crew Inspired */
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+    color: #333;
+    background-color: #fff;
+}
+
+/* Product Image Section */
+.product-image-section {
+    position: relative;
+}
+
+/* Main Image Slider */
+.main-image-slider {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.main-image-slider .slide {
+    outline: none;
+}
+
+/* Main Image Container - J.Crew Style */
+.main-image-container {
+    position: relative;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    transition: border-color 0.2s ease;
+}
+
+.main-image-container:hover {
+    border-color: #ccc;
+}
+
+.main-image-container .zoom-trigger {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    cursor: zoom-in;
+    transition: none; /* J.Crew has no hover transform */
+}
+
+.main-image-container .zoom-trigger:hover {
+    /* No transform - keep it clean like J.Crew */
+}
+
+.main-image-container img {
+    width: 100%;
+    height: 600px;
+    object-fit: cover;
+    transition: none; /* J.Crew style - no transitions on main image */
+    vertical-align: top; /* Remove any space below image */
+}
+
+/* Slick Carousel Custom Styles - J.Crew Style */
+.slick-prev,
+.slick-next {
+    z-index: 2;
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid #ccc;
+    border-radius: 0;
+    color: #333;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.slick-prev:before,
+.slick-next:before {
+    font-size: 16px;
+    color: #333;
+    font-family: Arial, sans-serif;
+}
+
+.slick-prev:hover,
+.slick-next:hover {
+    background: rgba(255, 255, 255, 1);
+    border-color: #333;
+}
+
+.slick-prev {
+    left: 10px;
+}
+
+.slick-next {
+    right: 10px;
+}
+
+.slick-dots {
+    bottom: -45px;
+}
+
+.slick-dots li button:before {
+    font-size: 12px;
+    color: #333;
+    opacity: 0.5;
+}
+
+.slick-dots li.slick-active button:before {
+    opacity: 1;
+    color: #333;
+}
+
+/* Thumbnail Slider - J.Crew Style */
+.thumbnail-slider {
+    margin-top: 16px;
+}
+
+.thumbnail-slider .thumb {
+    padding: 0 4px;
+    outline: none;
+}
+
+.thumbnail-slider .thumb img {
+    width: 100%;
+    height: 80px;
+    object-fit: cover;
+    cursor: pointer;
+    border: 1px solid #e5e5e5;
+    transition: border-color 0.2s ease;
+}
+
+.thumbnail-slider .thumb img:hover,
+.thumbnail-slider .slick-current img {
+    border-color: #333;
+}
+
+
+/* jQuery Zoom Styles - J.Crew Exact Style */
+.zoom-trigger {
+    position: relative;
+    overflow: hidden;
+    cursor: zoom-in;
+}
+
+.zoom-trigger .zoom-img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border: none;
+    max-width: none;
+    max-height: none;
+    will-change: transform;
+    transition: none; /* J.Crew has instant movement */
+}
+
+.zoom-trigger.zoom-enabled {
+    cursor: crosshair;
+}
+
+/* Touch device specific styles for zoom */
+.touch-device .zoom-trigger {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent; /* Remove iOS tap highlight */
+    -webkit-touch-callout: none; /* Disable callout */
+    -webkit-user-select: none; /* Disable text selection */
+    user-select: none;
+}
+
+.touch-device .zoom-trigger img {
+    -webkit-user-drag: none; /* Prevent image dragging on iOS */
+    user-drag: none;
+}
+
+/* Improve touch responsiveness */
+.touch-device .zoom-trigger .zoom-img {
+    touch-action: pan-x pan-y; /* Allow panning on touch */
+}
+
+.touch-device .zoom-trigger .zoom-img.dragging {
+    cursor: grabbing;
+}
+
+/* Loading Animation for Zoom */
+.zoom-loading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 8px 12px;
+    font-size: 12px;
+    color: #333;
+    display: none;
+}
+
+.zoom-loading.active {
+    display: block;
+}
+
+.zoom-loading::after {
+    content: '';
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border: 2px solid #ccc;
+    border-radius: 50%;
+    border-top-color: #333;
+    animation: spin 1s ease-in-out infinite;
+    margin-left: 8px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.loading {
+    position: relative;
+    overflow: hidden;
+}
+
+.loading::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.4),
+        transparent
+    );
+    animation: loading 1.5s infinite;
+    z-index: 1;
+}
+
+@keyframes loading {
+    0% {
+        left: -100%;
+    }
+    100% {
+        left: 100%;
+    }
+}
+
+/* Product Details - J.Crew Style */
+.product-details {
+    padding-left: 40px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+
+.product-title {
+    font-weight: 400;
+    color: #333;
+    margin-bottom: 10px;
+    font-size: 28px;
+    letter-spacing: -0.5px;
+}
+
+.rating {
+    margin-bottom: 16px;
+}
+
+.rating .stars {
+    color: #333;
+    font-size: 14px;
+    margin-right: 8px;
+}
+
+.rating-text {
+    color: #666;
+    font-size: 14px;
+}
+
+.price {
+    margin: 24px 0;
+}
+
+.current-price {
+    font-weight: 600;
+    color: #333 !important;
+    font-size: 24px;
+}
+
+.original-price {
+    font-size: 18px;
+    color: #999;
+}
+
+.discount-badge {
+    font-size: 12px;
+    background-color: #d73502 !important;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 3px;
+    font-weight: 600;
+}
+
+.product-description {
+    margin-bottom: 32px;
+}
+
+.product-description h5 {
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 12px;
+    font-size: 16px;
+}
+
+.product-description p {
+    color: #666;
+    line-height: 1.6;
+    margin-bottom: 16px;
+}
+
+.product-description ul {
+    margin: 0;
+    padding: 0;
+}
+
+.product-description ul li {
+    padding: 4px 0;
+    color: #666;
+    font-size: 14px;
+    list-style: none;
+}
+
+/* Variation Buttons - J.Crew Style */
+.product-variations {
+    margin-bottom: 32px;
+}
+
+.product-variations h5 {
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 12px;
+    font-size: 16px;
+}
+
+.variation-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.variation-btn {
+    min-width: 80px;
+    padding: 8px 16px;
+    border: 1px solid #ccc;
+    background: white;
+    color: #333;
+    font-size: 14px;
+    font-weight: 400;
+    transition: all 0.2s ease;
+    border-radius: 0; /* J.Crew uses square corners */
+}
+
+.variation-btn:hover {
+    border-color: #333;
+    background: white;
+    color: #333;
+}
+
+.variation-btn.active {
+    background-color: #333 !important;
+    color: white !important;
+    border-color: #333 !important;
+}
+
+/* Quantity Controls - J.Crew Style */
+.quantity-section {
+    margin-bottom: 32px;
+}
+
+.quantity-section .form-label {
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 12px;
+    font-size: 16px;
+}
+
+.quantity-section .input-group button {
+    min-width: 40px;
+    border: 1px solid #ccc;
+    background: white;
+    color: #333;
+    border-radius: 0;
+}
+
+.quantity-section .input-group button:hover {
+    border-color: #333;
+}
+
+.quantity-section .form-control {
+    border: 1px solid #ccc;
+    border-radius: 0;
+    text-align: center;
+}
+
+/* Action Buttons - J.Crew Style */
+.action-buttons .btn {
+    min-width: 200px;
+    padding: 14px 24px;
+    font-weight: 600;
+    font-size: 14px;
+    border-radius: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all 0.2s ease;
+}
+
+.action-buttons .btn-primary {
+    background-color: #333;
+    border-color: #333;
+    color: white;
+}
+
+.action-buttons .btn-primary:hover {
+    background-color: #000;
+    border-color: #000;
+}
+
+.action-buttons .btn-outline-primary {
+    background-color: white;
+    border-color: #333;
+    color: #333;
+}
+
+.action-buttons .btn-outline-primary:hover {
+    background-color: #333;
+    border-color: #333;
+    color: white;
+}
+
+/* Responsive Design */
+@media (max-width: 991.98px) {
+    .product-details {
+        padding-left: 15px;
+        margin-top: 30px;
+    }
+    
+    .main-image-container img {
+        height: 400px;
+    }
+    
+    .zoom-trigger:hover {
+        transform: none;
+    }
+    
+    .thumbnail-slider .thumb img {
+        height: 70px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .main-image-container img {
+        height: 300px;
+    }
+    
+    .product-title {
+        font-size: 24px;
+    }
+    
+    .action-buttons .btn {
+        min-width: 120px;
+        width: 100%;
+        margin-bottom: 10px;
+    }
+    
+    .zoom-trigger {
+        cursor: pointer;
+    }
+    
+    .zoom-trigger:hover {
+        transform: none;
+    }
+    
+    .thumbnail-slider .thumb img {
+        height: 60px;
+    }
+    
+    .slick-prev,
+    .slick-next {
+        width: 35px;
+        height: 35px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .main-image-container img {
+        height: 250px;
+    }
+    
+    .current-price {
+        font-size: 20px !important;
+    }
+    
+    .variation-btn {
+        min-width: 70px;
+        font-size: 14px;
+    }
+    
+    .thumbnail-slider .thumb img {
+        height: 50px;
+    }
+    
+    .slick-prev,
+    .slick-next {
+        width: 30px;
+        height: 30px;
+        font-size: 14px;
+    }
+}
+
+/* Loading Animation */
+.loading {
+    position: relative;
+    overflow: hidden;
+}
+
+.loading::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.4),
+        transparent
+    );
+    animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+    0% {
+        left: -100%;
+    }
+    100% {
+        left: 100%;
+    }
+}
+
+/* Touch-specific styles */
+.touch-device .zoom-trigger {
+    cursor: pointer;
+}
+
+.touch-device .zoom-overlay {
+    cursor: pointer;
+}
+
+.touch-device .zoom-image {
+    cursor: pointer;
+}
+
+/* High DPI Display Support */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    .main-image-slider img,
+    .thumbnail-slider img {
+        image-rendering: -webkit-optimize-contrast;
+        image-rendering: crisp-edges;
+    }
+}
+
+/* Focus styles for accessibility */
+.zoom-trigger:focus,
+.thumbnail-slider .thumb img:focus,
+.variation-btn:focus {
+    outline: 2px solid #007bff;
+    outline-offset: 2px;
+}
