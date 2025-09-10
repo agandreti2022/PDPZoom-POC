@@ -163,20 +163,72 @@ body {
     -webkit-touch-callout: none; /* Disable callout */
     -webkit-user-select: none; /* Disable text selection */
     user-select: none;
+    touch-action: manipulation; /* Optimize for touch */
 }
 
 .touch-device .zoom-trigger img {
     -webkit-user-drag: none; /* Prevent image dragging on iOS */
     user-drag: none;
+    pointer-events: none; /* Prevent default image interactions */
 }
 
-/* Improve touch responsiveness */
+/* jQuery Zoom Styles - Enhanced */
+.zoom-trigger {
+    position: relative;
+    overflow: hidden;
+    cursor: zoom-in;
+    transition: all 0.2s ease;
+}
+
+.zoom-trigger img {
+    transition: opacity 0.2s ease;
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* Zoomed image styles */
+.zoom-trigger .zoom-img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    cursor: move;
+    transition: none; /* Remove transitions for smooth panning */
+    will-change: transform;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+.zoom-trigger.zoom-enabled {
+    cursor: move;
+}
+
+/* Touch device optimizations */
+.touch-device .zoom-trigger {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+}
+
+.touch-device .zoom-trigger img {
+    -webkit-user-drag: none;
+    user-drag: none;
+    pointer-events: none;
+}
+
 .touch-device .zoom-trigger .zoom-img {
-    touch-action: pan-x pan-y; /* Allow panning on touch */
+    touch-action: pan-x pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
 }
 
-.touch-device .zoom-trigger .zoom-img.dragging {
-    cursor: grabbing;
+/* Prevent carousel interference during zoom */
+.touch-device .main-image-slider.zoom-active {
+    touch-action: none;
 }
 
 /* Loading Animation for Zoom */

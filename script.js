@@ -1,22 +1,10 @@
 $(document).ready(function() {
-    // Simple Product Image Zoom - J.Crew Style
+    // Back to jQuery Zoom - Simplified and Working!
     class ProductImageZoom {
         constructor() {
             this.touchDevice = this.isTouchDevice();
             this.imageCache = {}; // Cache for preloaded images
-            this.zoomSettings = {
-                on: 'click',
-                magnify: 2, // 2x zoom - more subtle
-                touch: true, // Always enable touch support
-                duration: 120, // Fast transition
-                cursor: this.touchDevice ? 'pointer' : 'zoom-in',
-                // Add mobile-specific options
-                callback: () => {
-                    if (this.touchDevice) {
-                        console.log('Mobile zoom activated');
-                    }
-                }
-            };
+            this.dragThreshold = 10; // Pixels to distinguish tap from drag
             
             this.init();
         }
@@ -28,400 +16,339 @@ $(document).ready(function() {
         init() {
             if (this.touchDevice) {
                 $('body').addClass('touch-device');
-                $('#touch-indicator').show(); // Show touch device indicator
-                console.log('Touch device detected - mobile zoom enabled');
+                $('#touch-indicator').show();
+                console.log('Touch device detected - jQuery Zoom with enhanced mobile support');
             }
             
-            // Start preloading all high-res images immediately
+            // Start preloading all high-res images
             this.preloadAllImages();
             
             this.initializeZoom();
         }
         
         preloadAllImages() {
-            // Preload all high-res images on page load for instant zoom
             $('.zoom-trigger img[lgimg]').each((index, img) => {
                 const lgImg = $(img).attr('lgimg');
-                if (lgImg) {
+                if (lgImg && !this.imageCache[lgImg]) {
                     this.preloadHighResImage(lgImg);
                 }
             });
         }
         
-        initializeZoom() {
-            // Destroy any existing zoom on all images
-            $('.zoom-trigger').trigger('zoom.destroy');
-            
-            // Clean up existing mobile event handlers
-            $('.zoom-trigger').off('.mobileZoom');
-            
-            // Only initialize zoom on the current active slide
-            const $currentSlide = $('.main-image-slider .slick-current .zoom-trigger');
-            if ($currentSlide.length > 0) {
-                const $img = $currentSlide.find('img');
-                
-                // Get image URLs
-                const regularImg = $img.attr('src');
-                const lgImg = $img.attr('lgimg');
-                
-                console.log('Initializing zoom for current slide:', {
-                    regular: regularImg,
-                    highRes: lgImg,
-                    using: lgImg || regularImg
-                });
-                
-                // Preload high-res image for instant zoom
-                const showLoading = !this.imageCache[lgImg || regularImg];
-                this.preloadHighResImage(lgImg || regularImg, () => {
-                    // Set up zoom with pre-loaded high-res image
-                    const zoomSettings = {
-                        ...this.zoomSettings,
-                        url: lgImg || regularImg,
-                        // Enhanced mobile settings
-                        onZoomIn: () => {
-                            console.log('Zoom IN activated');
-                            if (this.touchDevice) {
-                                console.log('Mobile: Zoom enabled - you can now pan with your finger');
-                            }
-                        },
-                        onZoomOut: () => {
-                            console.log('Zoom OUT activated');
-                            if (this.touchDevice) {
-                                console.log('Mobile: Zoom disabled - tap image to zoom again');
-                            }
-                        }
-                    };
-                    
-                    $currentSlide.zoom(zoomSettings);
-                    
-                    // Add mobile support
-                    if (this.touchDevice) {
-                        this.addMobileSupport($currentSlide);
-                    }
-                    
-                    console.log('Zoom initialized with preloaded image');
-                }, showLoading);
-                
-                // Also preload next/previous slide images in background
-                this.preloadAdjacentImages();
-                
-            } else {
-                // Fallback for single image (no carousel)
-                const $zoomTrigger = $('.zoom-trigger').first();
-                const $img = $zoomTrigger.find('img');
-                
-                if ($zoomTrigger.length > 0 && $img.length > 0) {
-                    const regularImg = $img.attr('src');
-                    const lgImg = $img.attr('lgimg');
-                    
-                    // Preload and setup zoom
-                    const showLoading = !this.imageCache[lgImg || regularImg];
-                    this.preloadHighResImage(lgImg || regularImg, () => {
-                        const zoomSettings = {
-                            ...this.zoomSettings,
-                            url: lgImg || regularImg,
-                            // Enhanced mobile settings
-                            onZoomIn: () => {
-                                console.log('Single image: Zoom IN activated');
-                                if (this.touchDevice) {
-                                    console.log('Mobile: Zoom enabled - you can now pan with your finger');
-                                }
-                            },
-                            onZoomOut: () => {
-                                console.log('Single image: Zoom OUT activated');
-                                if (this.touchDevice) {
-                                    console.log('Mobile: Zoom disabled - tap image to zoom again');
-                                }
-                            }
-                        };
-                        
-                        $zoomTrigger.zoom(zoomSettings);
-                        
-                        if (this.touchDevice) {
-                            this.addMobileSupport($zoomTrigger);
-                        }
-                        
-                        console.log('Single image zoom initialized with preloaded image');
-                    }, showLoading);
-                }
-            }
-        }
-        
         preloadHighResImage(imageUrl, callback, showLoading = false) {
-            if (!imageUrl) {
-                callback && callback();
+            // Check if already cached
+            if (this.imageCache[imageUrl]) {
+                if (callback) callback();
                 return;
             }
             
-            // Check if image is already cached
-            if (this.imageCache && this.imageCache[imageUrl]) {
-                console.log('Using cached high-res image:', imageUrl);
-                callback && callback();
-                return;
-            }
-            
-            // Initialize cache if not exists
-            if (!this.imageCache) {
-                this.imageCache = {};
-            }
-            
-            // Show loading indicator if requested
             if (showLoading) {
                 this.showLoadingIndicator();
             }
             
-            console.log('Preloading high-res image:', imageUrl);
-            
             const img = new Image();
             img.onload = () => {
                 this.imageCache[imageUrl] = true;
-                console.log('High-res image preloaded successfully:', imageUrl);
-                
-                // Hide loading indicator
                 if (showLoading) {
                     this.hideLoadingIndicator();
                 }
-                
-                callback && callback();
+                if (callback) callback();
+                console.log('Preloaded:', imageUrl);
             };
+            
             img.onerror = () => {
-                console.warn('Failed to preload high-res image:', imageUrl);
-                
-                // Hide loading indicator
+                console.error('Failed to preload:', imageUrl);
                 if (showLoading) {
                     this.hideLoadingIndicator();
                 }
-                
-                callback && callback(); // Continue anyway
+                if (callback) callback(); // Continue anyway
             };
+            
             img.src = imageUrl;
         }
         
         showLoadingIndicator() {
-            const $currentSlide = $('.main-image-slider .slick-current');
-            const $loadingIndicator = $currentSlide.find('.zoom-loading');
-            $loadingIndicator.addClass('active');
+            $('.main-image-slider .slick-current .zoom-loading').addClass('show');
         }
         
         hideLoadingIndicator() {
-            $('.zoom-loading').removeClass('active');
+            $('.zoom-loading').removeClass('show');
         }
         
-        preloadAdjacentImages() {
-            // Preload next and previous slide high-res images for instant navigation
-            const $allSlides = $('.main-image-slider .slide');
-            const $currentSlide = $('.main-image-slider .slick-current');
-            const currentIndex = $allSlides.index($currentSlide);
+        initializeZoom() {
+            // Clean up any existing zoom
+            $('.zoom-trigger').trigger('zoom.destroy');
             
-            // Preload next slide
-            const nextIndex = (currentIndex + 1) % $allSlides.length;
-            const $nextSlide = $allSlides.eq(nextIndex);
-            const nextLgImg = $nextSlide.find('img').attr('lgimg');
-            if (nextLgImg) {
-                this.preloadHighResImage(nextLgImg);
-            }
-            
-            // Preload previous slide
-            const prevIndex = currentIndex === 0 ? $allSlides.length - 1 : currentIndex - 1;
-            const $prevSlide = $allSlides.eq(prevIndex);
-            const prevLgImg = $prevSlide.find('img').attr('lgimg');
-            if (prevLgImg) {
-                this.preloadHighResImage(prevLgImg);
+            // Initialize on current slide or single image
+            const $currentSlide = $('.main-image-slider .slick-current .zoom-trigger');
+            if ($currentSlide.length > 0) {
+                this.setupZoomTrigger($currentSlide);
+            } else {
+                const $singleImage = $('.zoom-trigger').first();
+                if ($singleImage.length > 0) {
+                    this.setupZoomTrigger($singleImage);
+                }
             }
         }
         
-        addMobileSupport($element) {
-            if (!this.touchDevice) return;
+        setupZoomTrigger($element) {
+            const $img = $element.find('img');
+            const regularImg = $img.attr('src');
+            const lgImg = $img.attr('lgimg');
+            const zoomImageUrl = lgImg || regularImg;
             
-            // Enhanced mobile support that works with jQuery Zoom
-            this.setupTouchEvents($element);
+            console.log('Setting up jQuery Zoom for:', zoomImageUrl);
             
-            // Optional Hammer.js for advanced gestures
-            if (typeof Hammer !== 'undefined') {
-                this.setupHammerJS($element);
-            }
+            // Preload high-res image
+            const showLoading = !this.imageCache[zoomImageUrl];
+            this.preloadHighResImage(zoomImageUrl, () => {
+                // Set up jQuery Zoom
+                const zoomSettings = {
+                    on: 'click',
+                    magnify: 2,
+                    duration: 120,
+                    cursor: this.touchDevice ? 'pointer' : 'zoom-in',
+                    url: zoomImageUrl,
+                    touch: false, // Disable jQuery Zoom's touch - we'll handle it better
+                    onZoomIn: () => {
+                        console.log('jQuery Zoom: Zoomed IN');
+                        this.disableCarousel();
+                        // Only add drag detection for desktop, mobile is handled separately
+                        if (!this.touchDevice) {
+                            this.addDragDetection($element);
+                        }
+                    },
+                    onZoomOut: () => {
+                        console.log('jQuery Zoom: Zoomed OUT');
+                        this.enableCarousel();
+                        if (!this.touchDevice) {
+                            this.removeDragDetection($element);
+                        }
+                    }
+                };
+                
+                $element.zoom(zoomSettings);
+                
+                // Add proper touch support for mobile devices
+                if (this.touchDevice) {
+                    this.addMobileTouchSupport($element);
+                }
+                
+                console.log('jQuery Zoom ready');
+            }, showLoading);
         }
         
-        setupTouchEvents($element) {
-            // Let jQuery Zoom handle the basic touch events, but add our enhancements
+        addDragDetection($element) {
+            // Track dragging to prevent unwanted zoom-out on desktop
+            let isDragging = false;
+            let startX = 0;
+            let startY = 0;
+            
+            $element.on('mousedown.dragdetect', (e) => {
+                isDragging = false;
+                startX = e.clientX;
+                startY = e.clientY;
+            });
+            
+            $element.on('mousemove.dragdetect', (e) => {
+                const deltaX = Math.abs(e.clientX - startX);
+                const deltaY = Math.abs(e.clientY - startY);
+                
+                if (deltaX > this.dragThreshold || deltaY > this.dragThreshold) {
+                    isDragging = true;
+                }
+            });
+            
+            // Intercept clicks after dragging
+            $element.on('click.dragdetect', (e) => {
+                if (isDragging) {
+                    console.log('Prevented zoom-out after drag');
+                    e.stopImmediatePropagation();
+                    e.preventDefault();
+                    return false;
+                }
+            });
+        }
+        
+        removeDragDetection($element) {
+            $element.off('.dragdetect');
+        }
+        
+        addMobileTouchSupport($element) {
+            // Complete touch support for mobile - convert touches to clicks
             let touchStartTime = 0;
             let touchMoved = false;
             let startX = 0;
             let startY = 0;
-            let isPanning = false;
+            let isZoomed = false;
             
-            // Handle touch start for enhanced tracking
-            $element.on('touchstart.mobileZoom', (e) => {
+            const checkZoomState = () => {
+                return $element.find('.zoom-img').length > 0;
+            };
+            
+            // Prevent default touch behavior to avoid conflicts
+            $element.on('touchstart.mobilezoom', (e) => {
                 touchStartTime = Date.now();
                 touchMoved = false;
-                isPanning = false;
+                isZoomed = checkZoomState();
                 
                 if (e.originalEvent.touches.length === 1) {
                     const touch = e.originalEvent.touches[0];
                     startX = touch.clientX;
                     startY = touch.clientY;
-                    
-                    // Check if we're touching a zoomed image
-                    const $zoomImg = $element.find('.zoom-img');
-                    if ($zoomImg.length > 0 && $zoomImg.is(':visible')) {
-                        isPanning = true;
-                        console.log('Mobile: Ready to pan zoomed image');
-                    }
                 }
+                
+                console.log('Mobile: Touch start - currently zoomed:', isZoomed);
             });
             
-            // Track movement for pan detection
-            $element.on('touchmove.mobileZoom', (e) => {
+            $element.on('touchmove.mobilezoom', (e) => {
                 if (e.originalEvent.touches.length === 1) {
                     const touch = e.originalEvent.touches[0];
                     const deltaX = Math.abs(touch.clientX - startX);
                     const deltaY = Math.abs(touch.clientY - startY);
                     
-                    // If moved more than 10px, consider it a move
-                    if (deltaX > 10 || deltaY > 10) {
+                    if (deltaX > this.dragThreshold || deltaY > this.dragThreshold) {
                         touchMoved = true;
                         
-                        // If we're in a zoomed state, allow panning
-                        if (isPanning) {
-                            // Let the user pan the zoomed image
-                            // jQuery Zoom should handle this automatically
-                            console.log('Mobile: Panning in progress');
+                        if (isZoomed) {
+                            console.log('Mobile: Touch panning zoomed image');
                         }
                     }
                 }
             });
             
-            // Enhanced touch end handling
-            $element.on('touchend.mobileZoom', (e) => {
+            $element.on('touchend.mobilezoom', (e) => {
                 const touchDuration = Date.now() - touchStartTime;
+                const wasTap = !touchMoved && touchDuration < 600 && e.originalEvent.changedTouches.length === 1;
                 
-                // Only process single finger taps that were quick and didn't move much
-                if (!touchMoved && touchDuration < 500 && e.originalEvent.changedTouches.length === 1) {
+                console.log('Mobile: Touch end - was tap:', wasTap, 'moved:', touchMoved, 'duration:', touchDuration);
+                
+                if (wasTap) {
+                    // Prevent default touch behavior
+                    e.preventDefault();
+                    e.stopPropagation();
                     
-                    // Check if we're already zoomed by looking for zoom-img element
-                    const $zoomImg = $element.find('.zoom-img');
+                    console.log('Mobile: Converting tap to click at:', startX, startY);
                     
-                    if ($zoomImg.length > 0 && $zoomImg.is(':visible')) {
-                        // We're zoomed in, tapping should zoom out
-                        console.log('Mobile: Tap detected on zoomed image - zooming out');
-                        // Trigger zoom out by simulating a click outside the zoom area
-                        setTimeout(() => {
-                            $element.trigger('click');
-                        }, 50);
-                    } else {
-                        // We're not zoomed, tapping should zoom in
-                        console.log('Mobile: Tap detected on normal image - zooming in');
-                        // Let jQuery Zoom handle the tap naturally
-                    }
+                    // Create a proper click event that jQuery Zoom will recognize
+                    const clickEvent = new MouseEvent('click', {
+                        view: window,
+                        bubbles: true,
+                        cancelable: true,
+                        clientX: startX,
+                        clientY: startY,
+                        button: 0,
+                        buttons: 1,
+                        detail: 1
+                    });
+                    
+                    // Add page coordinates
+                    const rect = $element[0].getBoundingClientRect();
+                    clickEvent.pageX = startX + window.pageXOffset;
+                    clickEvent.pageY = startY + window.pageYOffset;
+                    clickEvent.offsetX = startX - rect.left;
+                    clickEvent.offsetY = startY - rect.top;
+                    
+                    // Dispatch the click event synchronously
+                    console.log('Mobile: Dispatching click event to jQuery Zoom');
+                    $element[0].dispatchEvent(clickEvent);
+                    
+                } else if (touchMoved && isZoomed) {
+                    // User was panning - prevent any subsequent click events
+                    console.log('Mobile: User was panning - preventing click events');
+                    setTimeout(() => {
+                        $element.one('click.preventafter', (e) => {
+                            console.log('Mobile: Blocked click after touch pan');
+                            e.stopImmediatePropagation();
+                            e.preventDefault();
+                            return false;
+                        });
+                    }, 10);
                 }
                 
-                // Reset states
-                isPanning = false;
+                // Reset for next touch sequence
                 touchMoved = false;
+                touchStartTime = 0;
             });
+            
+            console.log('Mobile touch support added');
         }
         
-        setupHammerJS($element) {
-            const element = $element[0];
-            if (element._hammer) return; // Prevent multiple instances
+        disableCarousel() {
+            const $slider = $('.main-image-slider');
+            if ($slider.length > 0 && $slider.hasClass('slick-initialized')) {
+                $slider.slick('slickSetOption', 'draggable', false, true);
+                $slider.slick('slickSetOption', 'swipe', false, true);
+                $slider.slick('slickSetOption', 'touchMove', false, true);
+                console.log('Carousel disabled during zoom');
+            }
+        }
+        
+        enableCarousel() {
+            const $slider = $('.main-image-slider');
+            if ($slider.length > 0 && $slider.hasClass('slick-initialized')) {
+                setTimeout(() => {
+                    $slider.slick('slickSetOption', 'draggable', true, true);
+                    $slider.slick('slickSetOption', 'swipe', true, true);
+                    $slider.slick('slickSetOption', 'touchMove', true, true);
+                    console.log('Carousel re-enabled after zoom');
+                }, 100);
+            }
+        }
+        
+        reinitialize() {
+            console.log('Reinitializing jQuery Zoom...');
+            setTimeout(() => {
+                this.initializeZoom();
+            }, 100);
+        }
+        
+        preloadAdjacentImages() {
+            // Preload next/previous images in carousel
+            const $nextSlide = $('.main-image-slider .slick-current').next('.slide');
+            const $prevSlide = $('.main-image-slider .slick-current').prev('.slide');
             
-            const hammer = new Hammer(element);
-            element._hammer = hammer;
+            if ($nextSlide.length > 0) {
+                const nextLgImg = $nextSlide.find('img').attr('lgimg');
+                if (nextLgImg) this.preloadHighResImage(nextLgImg);
+            }
             
-            // Configure Hammer.js
-            hammer.get('pan').set({ 
-                direction: Hammer.DIRECTION_ALL,
-                threshold: 10 
-            });
-            hammer.get('pinch').set({ enable: true });
-            hammer.get('tap').set({ enable: false }); // Disable Hammer tap to avoid conflicts
-            
-            let initialScale = 2; // Start with current zoom level
-            let currentScale = 2;
-            
-            // Pinch to zoom (additional zoom control)
-            hammer.on('pinchstart', (e) => {
-                const $zoomImg = $element.find('.zoom-img');
-                if ($zoomImg.length > 0) {
-                    e.preventDefault();
-                    initialScale = currentScale;
-                }
-            });
-            
-            hammer.on('pinchmove', (e) => {
-                const $zoomImg = $element.find('.zoom-img');
-                if ($zoomImg.length > 0) {
-                    e.preventDefault();
-                    currentScale = Math.max(1.5, Math.min(4, initialScale * e.scale));
-                    
-                    // Apply transform to zoom image
-                    $zoomImg.css({
-                        'transform': `scale(${currentScale / 2})`, // Adjust since base is already 2x
-                        'transform-origin': 'center center'
-                    });
-                }
-            });
-            
-            // Pan gesture for moving around zoomed image
-            hammer.on('panstart', (e) => {
-                const $zoomImg = $element.find('.zoom-img');
-                if ($zoomImg.length > 0) {
-                    e.preventDefault();
-                    $zoomImg.addClass('dragging');
-                }
-            });
-            
-            hammer.on('panmove', (e) => {
-                const $zoomImg = $element.find('.zoom-img');
-                if ($zoomImg.length > 0) {
-                    e.preventDefault();
-                    
-                    // Get current transform and apply pan offset
-                    const currentTransform = $zoomImg.css('transform');
-                    $zoomImg.css({
-                        'transform': `${currentTransform} translate(${e.deltaX}px, ${e.deltaY}px)`
-                    });
-                }
-            });
-            
-            hammer.on('panend', (e) => {
-                const $zoomImg = $element.find('.zoom-img');
-                if ($zoomImg.length > 0) {
-                    $zoomImg.removeClass('dragging');
-                }
-            });
+            if ($prevSlide.length > 0) {
+                const prevLgImg = $prevSlide.find('img').attr('lgimg');
+                if (prevLgImg) this.preloadHighResImage(prevLgImg);
+            }
+        }
+        
+        destroy() {
+            $('.zoom-trigger').trigger('zoom.destroy');
+            $('.zoom-trigger').off('.dragdetect .mobilezoom .preventafter');
+            this.enableCarousel();
         }
     }
-    
-    // Product Carousel Handler
+
+    // Product Carousel Handler (Simplified)
     class ProductCarousel {
         constructor() {
-            this.mainSlider = null;
-            this.thumbSlider = null;
-            this.init();
-        }
-        
-        init() {
             this.initMainSlider();
             this.initThumbSlider();
             this.setupEventListeners();
         }
         
         initMainSlider() {
-            this.mainSlider = $('.main-image-slider').slick({
+            if ($('.main-image-slider .slide').length <= 1) return;
+            
+            $('.main-image-slider').slick({
                 slidesToShow: 1,
                 slidesToScroll: 1,
                 arrows: true,
-                fade: true,
+                fade: false,
                 asNavFor: '.thumbnail-slider',
-                prevArrow: '<button type="button" class="slick-prev">&larr;</button>',
-                nextArrow: '<button type="button" class="slick-next">&rarr;</button>',
                 responsive: [
                     {
                         breakpoint: 768,
                         settings: {
                             arrows: false,
-                            dots: true
+                            dots: false
                         }
                     }
                 ]
@@ -429,20 +356,17 @@ $(document).ready(function() {
         }
         
         initThumbSlider() {
-            this.thumbSlider = $('.thumbnail-slider').slick({
+            if ($('.thumbnail-slider .thumb').length <= 1) return;
+            
+            $('.thumbnail-slider').slick({
                 slidesToShow: 4,
                 slidesToScroll: 1,
                 asNavFor: '.main-image-slider',
+                dots: false,
                 arrows: false,
                 centerMode: false,
                 focusOnSelect: true,
                 responsive: [
-                    {
-                        breakpoint: 992,
-                        settings: {
-                            slidesToShow: 4
-                        }
-                    },
                     {
                         breakpoint: 768,
                         settings: {
@@ -450,9 +374,9 @@ $(document).ready(function() {
                         }
                     },
                     {
-                        breakpoint: 576,
+                        breakpoint: 480,
                         settings: {
-                            slidesToShow: 3
+                            slidesToShow: 2
                         }
                     }
                 ]
@@ -460,236 +384,126 @@ $(document).ready(function() {
         }
         
         setupEventListeners() {
-            // Listen for slide changes to reinitialize zoom
-            this.mainSlider.on('afterChange', (event, slick, currentSlide) => {
+            // Reinitialize zoom after slide change
+            $('.main-image-slider').on('afterChange', (event, slick, currentSlide) => {
                 console.log('Slide changed to:', currentSlide);
                 if (window.productZoom) {
-                    // Delay to ensure slide transition is complete
-                    setTimeout(() => {
-                        window.productZoom.initializeZoom();
-                    }, 100);
+                    window.productZoom.reinitialize();
                 }
             });
         }
+    }
+
+    // Product Variations Handler (Simplified)
+    class ProductVariations {
+        constructor() {
+            this.setupVariationButtons();
+        }
         
-        // Method to update carousel images (for variation changes)
-        updateImages(newImages) {
-            // Destroy existing sliders
-            if (this.mainSlider) {
-                this.mainSlider.slick('unslick');
-            }
-            if (this.thumbSlider) {
-                this.thumbSlider.slick('unslick');
-            }
+        setupVariationButtons() {
+            $('.variation-btn').on('click', (e) => {
+                const variation = $(e.target).data('variation');
+                console.log('Variation selected:', variation);
+                
+                // Update button states
+                $('.variation-btn').removeClass('active');
+                $(e.target).addClass('active');
+                
+                // Update images
+                this.updateImages(variation);
+            });
+        }
+        
+        updateImages(variation) {
+            const variationData = this.getVariationData(variation);
             
-            // Update HTML with new images
-            this.updateMainSliderHTML(newImages);
-            this.updateThumbSliderHTML(newImages);
+            // Update main slider
+            $('.main-image-slider .slide').each((index, slide) => {
+                if (variationData.images[index]) {
+                    const $img = $(slide).find('img');
+                    $img.attr('src', variationData.images[index].main);
+                    $img.attr('lgimg', variationData.images[index].large);
+                }
+            });
             
-            // Reinitialize sliders
-            this.initMainSlider();
-            this.initThumbSlider();
+            // Update thumbnails
+            $('.thumbnail-slider .thumb').each((index, thumb) => {
+                if (variationData.images[index]) {
+                    const $img = $(thumb).find('img');
+                    $img.attr('src', variationData.images[index].thumb);
+                }
+            });
             
-            // Reinitialize zoom functionality
+            // Reinitialize zoom
             if (window.productZoom) {
                 setTimeout(() => {
-                    window.productZoom.initializeZoom();
+                    window.productZoom.reinitialize();
                 }, 200);
             }
         }
         
-        updateMainSliderHTML(images) {
-            const mainSliderHTML = images.map(img => `
-                <div class="slide">
-                    <div class="main-image-container">
-                        <a href="#" class="zoom-trigger">
-                            <img src="${img.main}" lgimg="${img.large}" alt="${img.alt}">
-                        </a>
-                        <div class="zoom-loading">Loading...</div>
-                    </div>
-                </div>
-            `).join('');
-            
-            $('.main-image-slider').html(mainSliderHTML);
-        }
-        
-        updateThumbSliderHTML(images) {
-            const thumbSliderHTML = images.map(img => `
-                <div class="thumb">
-                    <img src="${img.thumb}" alt="${img.alt}">
-                </div>
-            `).join('');
-            
-            $('.thumbnail-slider').html(thumbSliderHTML);
-        }
-    }
-    
-    // Product Variations (for demo)
-    class ProductVariations {
-        constructor() {
-            this.variations = this.getVariationData();
-            this.init();
-        }
-        
-        init() {
-            this.setupEventListeners();
-        }
-        
-        setupEventListeners() {
-            $('.variation-btn').on('click', (e) => {
-                e.preventDefault();
-                const $btn = $(e.currentTarget);
-                const variation = $btn.data('variation');
-                
-                this.selectVariation($btn, variation);
-            });
-        }
-        
-        selectVariation($btn, variation) {
-            // Update button states
-            $('.variation-btn').removeClass('active');
-            $btn.addClass('active');
-            
-            // Update images based on variation
-            if (this.variations[variation] && window.productCarousel) {
-                window.productCarousel.updateImages(this.variations[variation].images);
-            }
-            
-            console.log(`Selected variation: ${variation}`);
-        }
-        
-        getVariationData() {
-            return {
-                black: {
+        getVariationData(variation) {
+            const variations = {
+                red: {
                     images: [
                         {
-                            main: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&h=600&fit=crop&crop=center',
-                            large: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=1200&h=1200&fit=crop&crop=center',
-                            thumb: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=100&h=100&fit=crop&crop=center',
-                            alt: 'Black Headphones - View 1'
+                            main: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=300&h=150&fit=crop',
+                            large: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&h=300&fit=crop',
+                            thumb: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=100&h=50&fit=crop'
                         },
                         {
-                            main: 'https://images.unsplash.com/photo-1583394838336-acd977736f90?w=600&h=600&fit=crop&crop=center',
-                            large: 'https://images.unsplash.com/photo-1583394838336-acd977736f90?w=1200&h=1200&fit=crop&crop=center',
-                            thumb: 'https://images.unsplash.com/photo-1583394838336-acd977736f90?w=100&h=100&fit=crop&crop=center',
-                            alt: 'Black Headphones - View 2'
-                        },
-                        {
-                            main: 'https://images.unsplash.com/photo-1484704849700-f032a568e944?w=600&h=600&fit=crop&crop=center',
-                            large: 'https://images.unsplash.com/photo-1484704849700-f032a568e944?w=1200&h=1200&fit=crop&crop=center',
-                            thumb: 'https://images.unsplash.com/photo-1484704849700-f032a568e944?w=100&h=100&fit=crop&crop=center',
-                            alt: 'Black Headphones - View 3'
-                        },
-                        {
-                            main: 'https://images.unsplash.com/photo-1524678606370-a47ad25cb82a?w=600&h=600&fit=crop&crop=center',
-                            large: 'https://images.unsplash.com/photo-1524678606370-a47ad25cb82a?w=1200&h=1200&fit=crop&crop=center',
-                            thumb: 'https://images.unsplash.com/photo-1524678606370-a47ad25cb82a?w=100&h=100&fit=crop&crop=center',
-                            alt: 'Black Headphones - View 4'
-                        },
-                        {
-                            main: 'https://images.unsplash.com/photo-1487215078519-e21cc028cb29?w=600&h=600&fit=crop&crop=center',
-                            large: 'https://images.unsplash.com/photo-1487215078519-e21cc028cb29?w=1200&h=1200&fit=crop&crop=center',
-                            thumb: 'https://images.unsplash.com/photo-1487215078519-e21cc028cb29?w=100&h=100&fit=crop&crop=center',
-                            alt: 'Black Headphones - View 5'
+                            main: 'https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=300&h=150&fit=crop',
+                            large: 'https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=600&h=300&fit=crop',
+                            thumb: 'https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=100&h=50&fit=crop'
                         }
                     ]
                 },
-                white: {
+                green: {
                     images: [
                         {
-                            main: 'https://images.unsplash.com/photo-1613040809024-b4ef7ba99bc3?w=600&h=600&fit=crop&crop=center',
-                            large: 'https://images.unsplash.com/photo-1613040809024-b4ef7ba99bc3?w=1200&h=1200&fit=crop&crop=center',
-                            thumb: 'https://images.unsplash.com/photo-1613040809024-b4ef7ba99bc3?w=100&h=100&fit=crop&crop=center',
-                            alt: 'White Headphones - View 1'
+                            main: 'https://images.unsplash.com/photo-1542272604-787c3835535d?w=300&h=150&fit=crop',
+                            large: 'https://images.unsplash.com/photo-1542272604-787c3835535d?w=600&h=300&fit=crop',
+                            thumb: 'https://images.unsplash.com/photo-1542272604-787c3835535d?w=100&h=50&fit=crop'
                         },
                         {
-                            main: 'https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1?w=600&h=600&fit=crop&crop=center',
-                            large: 'https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1?w=1200&h=1200&fit=crop&crop=center',
-                            thumb: 'https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1?w=100&h=100&fit=crop&crop=center',
-                            alt: 'White Headphones - View 2'
-                        },
-                        {
-                            main: 'https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?w=600&h=600&fit=crop&crop=center',
-                            large: 'https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?w=1200&h=1200&fit=crop&crop=center',
-                            thumb: 'https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?w=100&h=100&fit=crop&crop=center',
-                            alt: 'White Headphones - View 3'
+                            main: 'https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?w=300&h=150&fit=crop',
+                            large: 'https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?w=600&h=300&fit=crop',
+                            thumb: 'https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?w=100&h=50&fit=crop'
                         }
                     ]
                 },
                 blue: {
                     images: [
                         {
-                            main: 'https://images.unsplash.com/photo-1564466809058-bf4114613385?w=600&h=600&fit=crop&crop=center',
-                            large: 'https://images.unsplash.com/photo-1564466809058-bf4114613385?w=1200&h=1200&fit=crop&crop=center',
-                            thumb: 'https://images.unsplash.com/photo-1564466809058-bf4114613385?w=100&h=100&fit=crop&crop=center',
-                            alt: 'Blue Headphones - View 1'
+                            main: 'https://images.unsplash.com/photo-1574180045827-681f8a1a9622?w=300&h=150&fit=crop',
+                            large: 'https://images.unsplash.com/photo-1574180045827-681f8a1a9622?w=600&h=300&fit=crop',
+                            thumb: 'https://images.unsplash.com/photo-1574180045827-681f8a1a9622?w=100&h=50&fit=crop'
                         },
                         {
-                            main: 'https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=600&h=600&fit=crop&crop=center',
-                            large: 'https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=1200&h=1200&fit=crop&crop=center',
-                            thumb: 'https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=100&h=100&fit=crop&crop=center',
-                            alt: 'Blue Headphones - View 2'
-                        },
-                        {
-                            main: 'https://images.unsplash.com/photo-1572536147248-ac59a8abfa4b?w=600&h=600&fit=crop&crop=center',
-                            large: 'https://images.unsplash.com/photo-1572536147248-ac59a8abfa4b?w=1200&h=1200&fit=crop&crop=center',
-                            thumb: 'https://images.unsplash.com/photo-1572536147248-ac59a8abfa4b?w=100&h=100&fit=crop&crop=center',
-                            alt: 'Blue Headphones - View 3'
+                            main: 'https://images.unsplash.com/photo-1562157873-818bc0726f68?w=300&h=150&fit=crop',
+                            large: 'https://images.unsplash.com/photo-1562157873-818bc0726f68?w=600&h=300&fit=crop',
+                            thumb: 'https://images.unsplash.com/photo-1562157873-818bc0726f68?w=100&h=50&fit=crop'
                         }
                     ]
                 }
             };
+            
+            return variations[variation] || variations.red;
         }
     }
-    
-    // Quantity Controls
-    function setupQuantityControls() {
-        $('#increase-qty').on('click', function() {
-            const $qty = $('#quantity');
-            const currentVal = parseInt($qty.val());
-            const max = parseInt($qty.attr('max'));
-            
-            if (currentVal < max) {
-                $qty.val(currentVal + 1);
-            }
-        });
-        
-        $('#decrease-qty').on('click', function() {
-            const $qty = $('#quantity');
-            const currentVal = parseInt($qty.val());
-            const min = parseInt($qty.attr('min'));
-            
-            if (currentVal > min) {
-                $qty.val(currentVal - 1);
-            }
-        });
-        
-        $('#quantity').on('change', function() {
-            const $this = $(this);
-            const val = parseInt($this.val());
-            const min = parseInt($this.attr('min'));
-            const max = parseInt($this.attr('max'));
-            
-            if (val < min) $this.val(min);
-            if (val > max) $this.val(max);
-        });
-    }
-    
+
     // Initialize everything
     function initializeApp() {
-        console.log('Initializing Product Detail Page with Carousel...');
+        console.log('Initializing app with jQuery Zoom...');
         
-        // Initialize components
-        window.productCarousel = new ProductCarousel();
-        window.productZoom = new ProductImageZoom();
-        window.productVariations = new ProductVariations();
+        // Initialize in the right order
+        const productCarousel = new ProductCarousel();
+        window.productZoom = new ProductImageZoom(); // Make globally accessible
+        const productVariations = new ProductVariations();
         
-        // Setup other controls
-        setupQuantityControls();
-        
-        console.log('Product Detail Page with Carousel initialized successfully!');
+        console.log('App initialized successfully with jQuery Zoom!');
     }
-    
-    // Start the application
+
+    // Start the app
     initializeApp();
 });
